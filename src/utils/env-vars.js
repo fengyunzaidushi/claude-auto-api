@@ -63,13 +63,26 @@ async function getUserEnvVar(name) {
  */
 async function deleteUserEnvVar(name) {
   try {
+    // 先检查环境变量是否存在
+    const exists = await getUserEnvVar(name);
+    if (!exists) {
+      // 如果不存在，认为删除成功（幂等操作）
+      return true;
+    }
+    
     // 使用reg delete命令删除用户环境变量
     const command = `reg delete "HKCU\\Environment" /v "${name}" /f`;
     await execAsync(command, { encoding: "utf8" });
     return true;
   } catch (error) {
-    console.error(`删除环境变量 ${name} 失败:`, error.message);
-    return false;
+    // 只有在确实存在但删除失败时才报错
+    const exists = await getUserEnvVar(name);
+    if (exists) {
+      console.error(`删除环境变量 ${name} 失败:`, error.message);
+      return false;
+    }
+    // 如果删除后检查不存在了，认为成功
+    return true;
   }
 }
 

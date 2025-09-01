@@ -7,7 +7,8 @@ const {
   applyApiConfigToEnv, 
   getUserEnvVar, 
   deleteUserEnvVar,
-  setUserEnvVar 
+  setUserEnvVar,
+  clearAllClaudeEnvVars
 } = require('../utils/env-vars');
 
 /**

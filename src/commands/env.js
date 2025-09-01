@@ -46,44 +46,6 @@ async function showEnvStatus() {
   console.log();
 }
 
-/**
- * 清除所有Claude相关环境变量
- */
-async function clearClaudeEnvVars() {
-  console.log('正在清除Claude环境变量...');
-  
-  const envVars = [
-    'CLAUDE_API_URL',
-    'CLAUDE_API_TOKEN', 
-    'CLAUDE_MODEL',
-    'CLAUDE_FAST_MODEL',
-    'CLAUDE_TIMEOUT',
-    'CLAUDE_MAX_TOKENS',
-    'CLAUDE_CURRENT_CONFIG'
-  ];
-  
-  const results = { success: [], failed: [] };
-  
-  for (const envVar of envVars) {
-    const success = await deleteUserEnvVar(envVar);
-    if (success) {
-      results.success.push(envVar);
-    } else {
-      results.failed.push(envVar);
-    }
-  }
-  
-  if (results.success.length > 0) {
-    console.log(chalk.green('✓'), `成功清除环境变量: ${results.success.join(', ')}`);
-  }
-  
-  if (results.failed.length > 0) {
-    console.warn(chalk.yellow('⚠'), `清除失败的环境变量: ${results.failed.join(', ')}`);
-  }
-  
-  console.log();
-  console.log(chalk.yellow.bold('注意: 需要重启终端或重新登录才能生效'));
-}
 
 /**
  * 环境变量管理命令

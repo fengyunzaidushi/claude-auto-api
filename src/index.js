@@ -79,6 +79,14 @@ program
     autoCommand(name, options);
   });
 
+// 环境变量管理命令
+program
+  .command('env <action> [name]')
+  .description('管理Windows用户环境变量')
+  .action((action, name, options) => {
+    envCommand(action, name, options);
+  });
+
 // 全局错误处理
 process.on('uncaughtException', (error) => {
   console.error(chalk.red('程序错误:'), error.message);

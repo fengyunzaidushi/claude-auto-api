@@ -1,5 +1,5 @@
-const { spawn, exec } = require('child_process');
-const { promisify } = require('util');
+const { spawn, exec } = require("child_process");
+const { promisify } = require("util");
 
 const execAsync = promisify(exec);
 
@@ -13,10 +13,10 @@ async function setUserEnvVar(name, value) {
   try {
     // 使用setx命令设置用户环境变量
     const command = `setx "${name}" "${value}"`;
-    const { stdout, stderr } = await execAsync(command, { encoding: 'utf8' });
-    
+    const { stdout, stderr } = await execAsync(command, { encoding: "utf8" });
+
     // setx成功时通常会返回"SUCCESS: Specified value was saved."
-    return !stderr && stdout.includes('SUCCESS');
+    return !stderr && stdout.includes("SUCCESS");
   } catch (error) {
     console.error(`设置环境变量 ${name} 失败:`, error.message);
     return false;
@@ -32,16 +32,16 @@ async function getUserEnvVar(name) {
   try {
     // 使用reg query命令查询用户环境变量
     const command = `reg query "HKCU\\Environment" /v "${name}"`;
-    const { stdout } = await execAsync(command, { encoding: 'utf8' });
-    
+    const { stdout } = await execAsync(command, { encoding: "utf8" });
+
     // 解析输出，提取环境变量值
-    const lines = stdout.split('\n');
+    const lines = stdout.split("\n");
     for (const line of lines) {
       if (line.trim().startsWith(name)) {
         const parts = line.trim().split(/\s+/);
         if (parts.length >= 3) {
           // 返回第3部分及之后的内容（环境变量值可能包含空格）
-          return parts.slice(2).join(' ');
+          return parts.slice(2).join(" ");
         }
       }
     }
@@ -61,7 +61,7 @@ async function deleteUserEnvVar(name) {
   try {
     // 使用reg delete命令删除用户环境变量
     const command = `reg delete "HKCU\\Environment" /v "${name}" /f`;
-    await execAsync(command, { encoding: 'utf8' });
+    await execAsync(command, { encoding: "utf8" });
     return true;
   } catch (error) {
     console.error(`删除环境变量 ${name} 失败:`, error.message);
@@ -77,7 +77,7 @@ async function deleteUserEnvVar(name) {
 async function setBatchUserEnvVars(envVars) {
   const success = [];
   const failed = [];
-  
+
   for (const [name, value] of Object.entries(envVars)) {
     const result = await setUserEnvVar(name, value);
     if (result) {
@@ -86,7 +86,7 @@ async function setBatchUserEnvVars(envVars) {
       failed.push(name);
     }
   }
-  
+
   return { success, failed };
 }
 
@@ -100,51 +100,54 @@ async function applyApiConfigToEnv(apiConfig, configName) {
   if (!apiConfig || !apiConfig[configName]) {
     throw new Error(`配置 ${configName} 不存在`);
   }
-  
+
   const config = apiConfig[configName];
   const envVars = {};
-  
+
   // 映射API配置字段到环境变量
   const fieldMappings = {
-    url: 'CLAUDE_API_URL',
-    token: 'CLAUDE_API_TOKEN', 
-    model: 'CLAUDE_MODEL',
-    fast: 'CLAUDE_FAST_MODEL',
-    timeout: 'CLAUDE_TIMEOUT',
-    tokens: 'CLAUDE_MAX_TOKENS'
+    url: "ANTHROPIC_BASE_URL",
+    key: "ANTHROPIC_API_KEY",
+    token: "ANTHROPIC_AUTH_TOKEN",
+    model: "ANTHROPIC_MODEL",
+    fast: "ANTHROPIC_SMALL_FAST_MODEL",
+    timeout: "API_TIMEOUT_MS",
+    tokens: "CLAUDE_CODE_MAX_OUTPUT_TOKENS",
+    http: "HTTP_PROXY",
+    https: "HTTPS_PROXY",
   };
-  
+
   // 处理单一配置
-  if (typeof config.url === 'string') {
+  if (typeof config.url === "string") {
     for (const [field, envName] of Object.entries(fieldMappings)) {
       if (config[field] !== undefined) {
         envVars[envName] = String(config[field]);
       }
     }
-  } 
+  }
   // 处理多配置数组（使用第一个配置）
   else if (Array.isArray(config.url) && config.url.length > 0) {
     // 使用第一个URL配置
-    envVars['CLAUDE_API_URL'] = config.url[0];
-    
+    envVars["CLAUDE_API_URL"] = config.url[0];
+
     // 如果有对应的token数组，使用第一个token
     if (Array.isArray(config.token) && config.token.length > 0) {
-      envVars['CLAUDE_API_TOKEN'] = config.token[0];
-    } else if (typeof config.token === 'string') {
-      envVars['CLAUDE_API_TOKEN'] = config.token;
+      envVars["CLAUDE_API_TOKEN"] = config.token[0];
+    } else if (typeof config.token === "string") {
+      envVars["CLAUDE_API_TOKEN"] = config.token;
     }
-    
+
     // 处理其他字段
     for (const [field, envName] of Object.entries(fieldMappings)) {
-      if (field !== 'url' && field !== 'token' && config[field] !== undefined) {
+      if (field !== "url" && field !== "token" && config[field] !== undefined) {
         envVars[envName] = String(config[field]);
       }
     }
   }
-  
+
   // 设置配置名称到环境变量
-  envVars['CLAUDE_CURRENT_CONFIG'] = configName;
-  
+  envVars["CLAUDE_CURRENT_CONFIG"] = configName;
+
   return await setBatchUserEnvVars(envVars);
 }
 
@@ -153,5 +156,5 @@ module.exports = {
   getUserEnvVar,
   deleteUserEnvVar,
   setBatchUserEnvVars,
-  applyApiConfigToEnv
+  applyApiConfigToEnv,
 };

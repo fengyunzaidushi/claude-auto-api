@@ -139,6 +139,27 @@ async function envCommand(action, configName, options = {}) {
         console.log(chalk.yellow.bold('注意: 需要重启终端或重新登录才能生效'));
         break;
         
+      case 'debug':
+        // 调试单个环境变量设置
+        if (!configName) {
+          console.error(chalk.red('错误:'), '请指定要测试的环境变量名');
+          console.log(`用法: ${chalk.cyan('ccapi env debug <环境变量名>')}`);
+          return;
+        }
+        
+        console.log(`正在测试设置环境变量: ${configName}`);
+        const testResult = await setUserEnvVar(configName, 'test_value');
+        
+        if (testResult) {
+          console.log(chalk.green('✓'), `成功设置环境变量: ${configName}`);
+          // 验证是否真的设置成功
+          const readBack = await getUserEnvVar(configName);
+          console.log(`读取到的值: ${chalk.cyan(readBack || '(空)')}`);
+        } else {
+          console.log(chalk.red('✗'), `设置环境变量失败: ${configName}`);
+        }
+        break;
+        
       case 'test':
         // 测试环境变量是否可以被读取
         console.log('测试环境变量可用性...');

@@ -202,6 +202,23 @@ async function useCommand(configName, options = {}) {
     // 保存更新后的settings.json
     await writeConfigFile(config.settingsPath, updatedSettings);
 
+    // 设置环境变量
+    try {
+      console.log('正在设置Windows用户环境变量...');
+      const envResult = await applyApiConfigToEnv(apiConfig, configName);
+      
+      if (envResult.success.length > 0) {
+        console.log(chalk.green('✓'), `成功设置环境变量: ${envResult.success.join(', ')}`);
+      }
+      
+      if (envResult.failed.length > 0) {
+        console.warn(chalk.yellow('⚠'), `设置失败的环境变量: ${envResult.failed.join(', ')}`);
+      }
+    } catch (envError) {
+      console.warn(chalk.yellow('⚠'), `设置环境变量失败: ${envError.message}`);
+      console.log('Claude配置仍然生效，但环境变量未更新');
+    }
+
     // 显示成功信息
     console.log();
     console.log(chalk.green.bold(SUCCESS_MESSAGES.CONFIG_SWITCHED) + chalk.yellow.bold(SUCCESS_MESSAGES.RESTART_TERMINAL));

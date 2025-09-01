@@ -192,6 +192,7 @@ async function envCommand(action, configName, options = {}) {
         console.log(`  ${chalk.cyan('ccapi env set <配置名>')} - 将指定配置设置到环境变量`);
         console.log(`  ${chalk.cyan('ccapi env clear')} - 清除所有Claude环境变量`);
         console.log(`  ${chalk.cyan('ccapi env test')} - 测试环境变量可用性`);
+        console.log(`  ${chalk.cyan('ccapi env debug <变量名>')} - 调试环境变量设置`);
         console.log();
         console.log('示例:');
         console.log(`  ${chalk.gray('ccapi env status')}`);

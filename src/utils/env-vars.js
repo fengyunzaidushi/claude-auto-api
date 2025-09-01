@@ -13,10 +13,23 @@ async function setUserEnvVar(name, value) {
   try {
     // 使用setx命令设置用户环境变量
     const command = `setx "${name}" "${value}"`;
-    const { stdout, stderr } = await execAsync(command, { encoding: "utf8" });
+    const { stdout, stderr } = await execAsync(command, { 
+      encoding: "utf8",
+      env: { ...process.env, LANG: 'en_US.UTF-8' }
+    });
 
-    // setx成功时通常会返回"SUCCESS: Specified value was saved."
-    return !stderr && stdout.includes("SUCCESS");
+    // setx成功时可能返回中文或英文的成功信息
+    const isSuccess = !stderr && (
+      stdout.includes("SUCCESS") || 
+      stdout.includes("成功") || 
+      stdout.includes("已得到保存")
+    );
+    
+    if (!isSuccess) {
+      console.error(`设置环境变量 ${name} 失败:`, stdout, stderr);
+    }
+    
+    return isSuccess;
   } catch (error) {
     console.error(`设置环境变量 ${name} 失败:`, error.message);
     return false;

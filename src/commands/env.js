@@ -97,7 +97,18 @@ async function envCommand(action, configName, options = {}) {
         break;
         
       case 'clear':
-        await clearClaudeEnvVars();
+        const clearResult = await clearAllClaudeEnvVars();
+        
+        if (clearResult.success.length > 0) {
+          console.log(chalk.green('✓'), `成功清除环境变量: ${clearResult.success.join(', ')}`);
+        }
+        
+        if (clearResult.failed.length > 0) {
+          console.warn(chalk.yellow('⚠'), `清除失败的环境变量: ${clearResult.failed.join(', ')}`);
+        }
+        
+        console.log();
+        console.log(chalk.yellow.bold('注意: 需要重启终端或重新登录才能生效'));
         break;
         
       case 'set':

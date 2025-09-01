@@ -207,6 +207,10 @@ async function useCommand(configName, options = {}) {
       console.log('正在设置Windows用户环境变量...');
       const envResult = await applyApiConfigToEnv(apiConfig, configName);
       
+      if (envResult.cleared.length > 0) {
+        console.log(chalk.blue('🧹'), `已清除旧环境变量: ${envResult.cleared.length} 个`);
+      }
+      
       if (envResult.success.length > 0) {
         console.log(chalk.green('✓'), `成功设置环境变量: ${envResult.success.join(', ')}`);
       }

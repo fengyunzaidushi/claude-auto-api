@@ -229,4 +229,5 @@ module.exports = {
   deleteUserEnvVar,
   setBatchUserEnvVars,
   applyApiConfigToEnv,
+  clearAllClaudeEnvVars
 };

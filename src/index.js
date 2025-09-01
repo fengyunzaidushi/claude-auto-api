@@ -9,6 +9,7 @@ const listCommand = require('./commands/list');
 const useCommand = require('./commands/use');
 const { testParallelCommand, testCommand } = require('./commands/test');
 const autoCommand = require('./commands/auto');
+const envCommand = require('./commands/env');
 
 const program = new Command();
 
